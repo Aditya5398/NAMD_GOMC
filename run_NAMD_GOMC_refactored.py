@@ -8,7 +8,7 @@ from warnings import warn
 
 import numpy as np
 import pandas as pd
-
+from py_mcmd_refactored.engines.gomc.energy import get_gomc_energy_data_kcal_per_mol
 # MD/MC simulations (NAMD/GOMC) for the NPT, NVT, GEMC, and GCMC ensembles
 # *************************************************
 # Import the user variables from the json file (start)
@@ -2541,143 +2541,143 @@ def get_gomc_energy_data(read_gomc_box_x_log_file, box_number):
     return gomc_energy_data_box_x_df
 
 
-def get_gomc_energy_data_kcal_per_mol(gomc_energy_data_box_x_df):
-    """
-    Gets the GOMC run energy data (electrostatic, potential, and VDW energies)
-    in kcal/mol.
-
-    Parameters
-    ----------
-    read_namd_box_x_energy_file : str
-        The full path/filename of the NAMD energy file for the selected box.
-    e_default_namd_titles : list
-        The default NAMD energy output strings, which are split into a
-        list of strings.
-
-    Returns
-    ---------
-    gomc_e_electro_box_x_kcal_per_mol : list
-        The list of electrostatic energies as strings, as extracted from the
-        the GOMC run data ('TOTAL_ELECT').
-    gomc_e_electro_box_x_initial_value_kcal_mol : float
-        The initial electrostatic energy as a float, as extracted from the
-        the GOMC run data ('TOTAL_ELECT').
-    gomc_e_electro_box_x_final_value_kcal_mol : float
-        The final electrostatic energy as a float, as extracted from the
-        the GOMC run data ('TOTAL_ELECT').
-    gomc_e_potential_box_x_kcal_per_mol : str
-        The list of potential energies as strings, as extracted from the
-        the GOMC run data ('TOTAL').
-    gomc_e_potential_box_x_initial_value_kcal_mol : float
-        The initial potential energy as a float, as extracted from the
-        the GOMC run data ('TOTAL').
-    gomc_e_potential_box_x_final_value_kcal_mol : float
-        The final potential energy as a float, as extracted from the
-        the GOMC run data ('TOTAL').
-    gomc_e_lrc_box_x_kcal_per_mol : float
-        The list of LRC energy as a float, as extracted from the
-        the GOMC run data ('LRC').
-    gomc_e_lrc_box_x_initial_value_kcal_per_mol : float
-        The initial LRC energy as a float, as extracted from the
-        the GOMC run data ('LRC').
-    gomc_e_lrc_box_x_final_value_kcal_per_mol  : float
-        The final LRC energy as a float, as extracted from the
-        the GOMC run data ('LRC').
-    gomc_e_vdw_plus_elec_box_x_kcal_per_mol : str
-        The list of VDW + electrostatic energies as strings, as extracted from the
-        the GOMC run data ('INTRA(NB)' + 'INTER(LJ)' + 'TOTAL_ELECT' + 'LRC').
-    gomc_e_vdw_plus_elec_box_x_initial_value_kcal_per_mol : float
-        The intitial VDW + electrostatic energy as a float, as extracted from the
-        the GOMC run data ('INTRA(NB)' + 'INTER(LJ)' + 'TOTAL_ELECT' + 'LRC').
-    gomc_e_vdw_plus_elec_box_x_initial_value_kcal_per_mol : float
-        The final VDW + electrostatic energy as a float, as extracted from the
-        the GOMC run data ('INTRA(NB)' + 'INTER(LJ)' + 'TOTAL_ELECT' + 'LRC').
-        Generated the energy and system file data for specified
-        box number.
-
-    Notes
-    ---------
-    GOMC energy units are in kcal/mol
-    """
-    gomc_e_electro_box_x_kcal_per_mol = gomc_energy_data_box_x_df.loc[
-        :, "TOTAL_ELECT"
-    ].tolist()
-    gomc_e_electro_box_x_initial_value_kcal_mol = float(
-        gomc_e_electro_box_x_kcal_per_mol[0]
-    )
-    gomc_e_electro_box_x_final_value_kcal_mol = float(
-        gomc_e_electro_box_x_kcal_per_mol[-1]
-    )
-
-    gomc_e_potential_box_x_kcal_per_mol = gomc_energy_data_box_x_df.loc[
-        :, "TOTAL"
-    ].tolist()
-    gomc_e_potential_box_x_initial_value_kcal_mol = float(
-        gomc_e_potential_box_x_kcal_per_mol[0]
-    )
-    gomc_e_potential_box_x_final_value_kcal_mol = float(
-        gomc_e_potential_box_x_kcal_per_mol[-1]
-    )
-
-    gomc_e_intra_nb_box_x_kcal_per_mol = gomc_energy_data_box_x_df.loc[
-        :, "INTRA(NB)"
-    ].tolist()
-    gomc_e_intra_nb_box_x_initial_value = float(
-        gomc_e_intra_nb_box_x_kcal_per_mol[0]
-    )
-    gomc_e_intra_nb_box_x_final_value = float(
-        gomc_e_intra_nb_box_x_kcal_per_mol[-1]
-    )
-
-    gomc_e_inter_lj_box_x_kcal_per_mol = gomc_energy_data_box_x_df.loc[
-        :, "INTER(LJ)"
-    ].tolist()
-    gomc_e_inter_lj_box_x_initial_value = float(
-        gomc_e_inter_lj_box_x_kcal_per_mol[0]
-    )
-    gomc_e_inter_lj_box_x_final_value = float(
-        gomc_e_inter_lj_box_x_kcal_per_mol[-1]
-    )
-
-    gomc_e_lrc_box_x_kcal_per_mol = gomc_energy_data_box_x_df.loc[
-        :, "LRC"
-    ].tolist()
-    gomc_e_lrc_box_x_initial_value_kcal_per_mol = float(
-        gomc_e_lrc_box_x_kcal_per_mol[0]
-    )
-    gomc_e_lrc_box_x_final_value_kcal_per_mol = float(
-        gomc_e_lrc_box_x_kcal_per_mol[-1]
-    )
-
-    gomc_e_vdw_plus_elec_box_x_kcal_per_mol = []
-    for vwd_elec_i in range(0, len(gomc_e_intra_nb_box_x_kcal_per_mol)):
-        gomc_e_vdw_plus_elec_box_x_kcal_per_mol.append(
-            float(gomc_e_intra_nb_box_x_kcal_per_mol[vwd_elec_i])
-            + float(gomc_e_inter_lj_box_x_kcal_per_mol[vwd_elec_i])
-            + float(gomc_e_electro_box_x_kcal_per_mol[vwd_elec_i])
-            + float(gomc_e_lrc_box_x_kcal_per_mol[vwd_elec_i])
-        )
-    gomc_e_vdw_plus_elec_box_x_initial_value_kcal_mol = float(
-        gomc_e_vdw_plus_elec_box_x_kcal_per_mol[0]
-    )
-    gomc_e_vdw_plus_elec_box_x_final_value_kcal_mol = float(
-        gomc_e_vdw_plus_elec_box_x_kcal_per_mol[-1]
-    )
-
-    return (
-        gomc_e_electro_box_x_kcal_per_mol,
-        gomc_e_electro_box_x_initial_value_kcal_mol,
-        gomc_e_electro_box_x_final_value_kcal_mol,
-        gomc_e_potential_box_x_kcal_per_mol,
-        gomc_e_potential_box_x_initial_value_kcal_mol,
-        gomc_e_potential_box_x_final_value_kcal_mol,
-        gomc_e_lrc_box_x_kcal_per_mol,
-        gomc_e_lrc_box_x_initial_value_kcal_per_mol,
-        gomc_e_lrc_box_x_final_value_kcal_per_mol,
-        gomc_e_vdw_plus_elec_box_x_kcal_per_mol,
-        gomc_e_vdw_plus_elec_box_x_initial_value_kcal_mol,
-        gomc_e_vdw_plus_elec_box_x_final_value_kcal_mol,
-    )
+# def get_gomc_energy_data_kcal_per_mol(gomc_energy_data_box_x_df):
+#     """
+#     Gets the GOMC run energy data (electrostatic, potential, and VDW energies)
+#     in kcal/mol.
+#
+#     Parameters
+#     ----------
+#     read_namd_box_x_energy_file : str
+#         The full path/filename of the NAMD energy file for the selected box.
+#     e_default_namd_titles : list
+#         The default NAMD energy output strings, which are split into a
+#         list of strings.
+#
+#     Returns
+#     ---------
+#     gomc_e_electro_box_x_kcal_per_mol : list
+#         The list of electrostatic energies as strings, as extracted from the
+#         the GOMC run data ('TOTAL_ELECT').
+#     gomc_e_electro_box_x_initial_value_kcal_mol : float
+#         The initial electrostatic energy as a float, as extracted from the
+#         the GOMC run data ('TOTAL_ELECT').
+#     gomc_e_electro_box_x_final_value_kcal_mol : float
+#         The final electrostatic energy as a float, as extracted from the
+#         the GOMC run data ('TOTAL_ELECT').
+#     gomc_e_potential_box_x_kcal_per_mol : str
+#         The list of potential energies as strings, as extracted from the
+#         the GOMC run data ('TOTAL').
+#     gomc_e_potential_box_x_initial_value_kcal_mol : float
+#         The initial potential energy as a float, as extracted from the
+#         the GOMC run data ('TOTAL').
+#     gomc_e_potential_box_x_final_value_kcal_mol : float
+#         The final potential energy as a float, as extracted from the
+#         the GOMC run data ('TOTAL').
+#     gomc_e_lrc_box_x_kcal_per_mol : float
+#         The list of LRC energy as a float, as extracted from the
+#         the GOMC run data ('LRC').
+#     gomc_e_lrc_box_x_initial_value_kcal_per_mol : float
+#         The initial LRC energy as a float, as extracted from the
+#         the GOMC run data ('LRC').
+#     gomc_e_lrc_box_x_final_value_kcal_per_mol  : float
+#         The final LRC energy as a float, as extracted from the
+#         the GOMC run data ('LRC').
+#     gomc_e_vdw_plus_elec_box_x_kcal_per_mol : str
+#         The list of VDW + electrostatic energies as strings, as extracted from the
+#         the GOMC run data ('INTRA(NB)' + 'INTER(LJ)' + 'TOTAL_ELECT' + 'LRC').
+#     gomc_e_vdw_plus_elec_box_x_initial_value_kcal_per_mol : float
+#         The intitial VDW + electrostatic energy as a float, as extracted from the
+#         the GOMC run data ('INTRA(NB)' + 'INTER(LJ)' + 'TOTAL_ELECT' + 'LRC').
+#     gomc_e_vdw_plus_elec_box_x_initial_value_kcal_per_mol : float
+#         The final VDW + electrostatic energy as a float, as extracted from the
+#         the GOMC run data ('INTRA(NB)' + 'INTER(LJ)' + 'TOTAL_ELECT' + 'LRC').
+#         Generated the energy and system file data for specified
+#         box number.
+#
+#     Notes
+#     ---------
+#     GOMC energy units are in kcal/mol
+#     """
+#     gomc_e_electro_box_x_kcal_per_mol = gomc_energy_data_box_x_df.loc[
+#         :, "TOTAL_ELECT"
+#     ].tolist()
+#     gomc_e_electro_box_x_initial_value_kcal_mol = float(
+#         gomc_e_electro_box_x_kcal_per_mol[0]
+#     )
+#     gomc_e_electro_box_x_final_value_kcal_mol = float(
+#         gomc_e_electro_box_x_kcal_per_mol[-1]
+#     )
+#
+#     gomc_e_potential_box_x_kcal_per_mol = gomc_energy_data_box_x_df.loc[
+#         :, "TOTAL"
+#     ].tolist()
+#     gomc_e_potential_box_x_initial_value_kcal_mol = float(
+#         gomc_e_potential_box_x_kcal_per_mol[0]
+#     )
+#     gomc_e_potential_box_x_final_value_kcal_mol = float(
+#         gomc_e_potential_box_x_kcal_per_mol[-1]
+#     )
+#
+#     gomc_e_intra_nb_box_x_kcal_per_mol = gomc_energy_data_box_x_df.loc[
+#         :, "INTRA(NB)"
+#     ].tolist()
+#     gomc_e_intra_nb_box_x_initial_value = float(
+#         gomc_e_intra_nb_box_x_kcal_per_mol[0]
+#     )
+#     gomc_e_intra_nb_box_x_final_value = float(
+#         gomc_e_intra_nb_box_x_kcal_per_mol[-1]
+#     )
+#
+#     gomc_e_inter_lj_box_x_kcal_per_mol = gomc_energy_data_box_x_df.loc[
+#         :, "INTER(LJ)"
+#     ].tolist()
+#     gomc_e_inter_lj_box_x_initial_value = float(
+#         gomc_e_inter_lj_box_x_kcal_per_mol[0]
+#     )
+#     gomc_e_inter_lj_box_x_final_value = float(
+#         gomc_e_inter_lj_box_x_kcal_per_mol[-1]
+#     )
+#
+#     gomc_e_lrc_box_x_kcal_per_mol = gomc_energy_data_box_x_df.loc[
+#         :, "LRC"
+#     ].tolist()
+#     gomc_e_lrc_box_x_initial_value_kcal_per_mol = float(
+#         gomc_e_lrc_box_x_kcal_per_mol[0]
+#     )
+#     gomc_e_lrc_box_x_final_value_kcal_per_mol = float(
+#         gomc_e_lrc_box_x_kcal_per_mol[-1]
+#     )
+#
+#     gomc_e_vdw_plus_elec_box_x_kcal_per_mol = []
+#     for vwd_elec_i in range(0, len(gomc_e_intra_nb_box_x_kcal_per_mol)):
+#         gomc_e_vdw_plus_elec_box_x_kcal_per_mol.append(
+#             float(gomc_e_intra_nb_box_x_kcal_per_mol[vwd_elec_i])
+#             + float(gomc_e_inter_lj_box_x_kcal_per_mol[vwd_elec_i])
+#             + float(gomc_e_electro_box_x_kcal_per_mol[vwd_elec_i])
+#             + float(gomc_e_lrc_box_x_kcal_per_mol[vwd_elec_i])
+#         )
+#     gomc_e_vdw_plus_elec_box_x_initial_value_kcal_mol = float(
+#         gomc_e_vdw_plus_elec_box_x_kcal_per_mol[0]
+#     )
+#     gomc_e_vdw_plus_elec_box_x_final_value_kcal_mol = float(
+#         gomc_e_vdw_plus_elec_box_x_kcal_per_mol[-1]
+#     )
+#
+#     return (
+#         gomc_e_electro_box_x_kcal_per_mol,
+#         gomc_e_electro_box_x_initial_value_kcal_mol,
+#         gomc_e_electro_box_x_final_value_kcal_mol,
+#         gomc_e_potential_box_x_kcal_per_mol,
+#         gomc_e_potential_box_x_initial_value_kcal_mol,
+#         gomc_e_potential_box_x_final_value_kcal_mol,
+#         gomc_e_lrc_box_x_kcal_per_mol,
+#         gomc_e_lrc_box_x_initial_value_kcal_per_mol,
+#         gomc_e_lrc_box_x_final_value_kcal_per_mol,
+#         gomc_e_vdw_plus_elec_box_x_kcal_per_mol,
+#         gomc_e_vdw_plus_elec_box_x_initial_value_kcal_mol,
+#         gomc_e_vdw_plus_elec_box_x_final_value_kcal_mol,
+#     )
 
 
 for run_no in range(starting_sims_namd_gomc, total_sims_namd_gomc):
